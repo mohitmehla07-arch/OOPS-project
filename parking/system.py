@@ -8,7 +8,6 @@ class ParkingSystem:
     _lock = Lock()
 
     def __new__(cls):
-        # Create only one instance of ParkingSystem.
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
@@ -17,7 +16,6 @@ class ParkingSystem:
         return cls._instance
 
     def get_available_spots(self, parking_lot_id=None):
-        # Retrieve all available parking spots.
         spots = ParkingSpot.objects.filter(
             status='AVAILABLE'
         ).select_related('parking_lot')
@@ -28,9 +26,6 @@ class ParkingSystem:
         return spots
 
     def get_all_parking_lots(self):
-        # Retrieve all active parking lots.
         return ParkingLot.objects.filter(is_active=True)
 
-
-# Create the central system instance.
 parking_system = ParkingSystem()

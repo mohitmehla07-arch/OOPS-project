@@ -2,10 +2,6 @@ from .models import ParkingSpot
 
 
 class ParkingSpotFactory:
-    """
-    Factory class for creating different types of parking spots.
-    """
-
     @staticmethod
     def create_spot(parking_lot, spot_number, spot_type):
         valid_types = ['STANDARD', 'EV', 'DISABLED']

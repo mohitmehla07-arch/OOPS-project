@@ -58,6 +58,4 @@ class ParkingNotificationManager(ParkingSubject):
                 f"Your reservation #{reservation.id} is expiring soon."
             )
 
-
-# Create a notification manager.
 notification_manager = ParkingNotificationManager()
