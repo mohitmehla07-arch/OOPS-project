@@ -11,27 +11,35 @@
 </head>
 <body class="dashboard-page">
 
-    <nav class="navbar navbar-expand-lg dashboard-navbar">
+    <nav class="navbar dashboard-navbar">
         <div class="container">
             <a class="navbar-brand" href="{% url 'dashboard' %}">
                 <i class="bi bi-p-square-fill me-2"></i>SmartPark
             </a>
 
-            <div class="d-flex align-items-center gap-3">
-                <span class="navbar-user d-none d-sm-inline">
+            <div class="d-flex gap-3 align-items-center">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">Dashboard</a>
+                <a class="btn btn-outline-light btn-sm" href="{% url 'parking_list' %}">
+                        <i class="bi bi-car-front me-1"></i> Parking Lots
+                    </a>
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'my_reservations' %}">
+                        <i class="bi bi-calendar-check me-1"></i> My Reservations
+                    </a>
+                    <a  class="btn btn-outline-light btn-sm" href="{% url 'payment_history' %}">
+                                <i class="bi bi-receipt me-2"></i> Payment History
+                    </a>
+                    <span class="navbar-user d-none d-sm-inline">
                     <i class="bi bi-person-circle me-1"></i>
                     {{ request.user.username }}
                 </span>
-
                 <form method="POST" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-logout">
-                        <i class="bi bi-box-arrow-right me-1"></i> Logout
-                    </button>
+                    <button type="submit" class="btn btn-logout btn-sm">Logout</button>
                 </form>
             </div>
         </div>
     </nav>
+
 
     <main class="container dashboard-container">
 
@@ -56,79 +64,121 @@
 
         <div class="row g-4">
 
-            <div class="col-lg-4 col-md-6">
-                <div class="dashboard-card profile-card">
-                    <div class="card-top">
-                        <div class="feature-icon profile-icon">
-                            <i class="bi bi-person-fill"></i>
-                        </div>
-                        <span class="status-badge">Active Account</span>
-                    </div>
+           
+<div class="col-lg-4 col-md-6">
+    <div class="dashboard-card profile-card">
 
-                    <h5>My Profile</h5>
-                    <p class="card-description">Your personal account information.</p>
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <span class="status-badge">
+                <i class="bi bi-circle-fill me-1"></i> Active
+            </span>
+        </div>
 
-                    <div class="profile-details">
-                        <div class="profile-item">
-                            <span>Username</span>
-                            <strong>{{ request.user.username }}</strong>
-                        </div>
+        <div class="profile-title">
+            <h5>{{ request.user.first_name|default:request.user.username }}</h5>
+            <p>Driver Account</p>
+        </div>
 
-                        <div class="profile-item">
-                            <span>Email Address</span>
-                            <strong>{{ request.user.email }}</strong>
-                        </div>
+        <div class="profile-details">
 
-                        <div class="profile-item">
-                            <span>Phone Number</span>
-                            <strong>{{ profile.phone|default:"Not provided" }}</strong>
-                        </div>
-
-                        <div class="profile-item">
-                            <span>Account Role</span>
-                            <strong>{{ profile.get_role_display }}</strong>
-                        </div>
-                    </div>
+            <div class="profile-item">
+                <div class="profile-item-icon">
+                    <i class="bi bi-person"></i>
+                    <span>Username</span>
+                </div>
+                <div>
+                    
+                    <strong>{{ request.user.username }}</strong>
                 </div>
             </div>
 
-            <div class="col-lg-4 col-md-6">
-                <div class="dashboard-card feature-card">
-                    <div class="feature-icon parking-icon">
-                        <i class="bi bi-p-square-fill"></i>
-                    </div>
-
-                    <span class="feature-tag">PARKING SERVICES</span>
-                    <h5>Parking Management</h5>
-                    <p class="card-description">
-                        Explore parking facilities and check available parking spaces.
-                    </p>
-
-                    <div class="feature-bottom">
-                        <span class="coming-soon">Coming Soon</span>
-                        <i class="bi bi-arrow-right-circle"></i>
-                    </div>
+            <div class="profile-item">
+                <div class="profile-item-icon">
+                    <i class="bi bi-envelope"></i>
+                    <span>Email Address</span>
+                </div>
+                <div>
+        
+                    <strong>{{ request.user.email|default:"Not provided" }}</strong>
                 </div>
             </div>
 
-            <div class="col-lg-4 col-md-6">
-                <div class="dashboard-card feature-card">
-                    <div class="feature-icon reservation-icon">
-                        <i class="bi bi-calendar-check-fill"></i>
-                    </div>
-
-                    <span class="feature-tag">BOOKING SERVICES</span>
-                    <h5>My Reservations</h5>
-                    <p class="card-description">
-                        View and manage your parking bookings and reservation history.
-                    </p>
-
-                    <div class="feature-bottom">
-                        <span class="coming-soon">Coming Soon</span>
-                        <i class="bi bi-arrow-right-circle"></i>
-                    </div>
+            <div class="profile-item">
+                <div class="profile-item-icon">
+                    <i class="bi bi-telephone"></i>
+                    <span>Phone Number</span>
+                </div>
+                <div>
+                    
+                    <strong>{{ profile.phone|default:"Not provided" }}</strong>
                 </div>
             </div>
+
+            <div class="profile-item">
+                <div class="profile-item-icon">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Account Role</span>
+
+                </div>
+                <div>
+                    <strong>{{ profile.get_role_display }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
+
+
+
+<div class="col-lg-4 col-md-6">
+    <a href="{% url 'parking_list' %}" class="text-decoration-none">
+        <div class="dashboard-card feature-card">
+            <div class="feature-icon parking-icon">
+                <i class="bi bi-p-square-fill"></i>
+            </div>
+
+            <span class="feature-tag">PARKING SERVICES</span>
+            <h5>Parking Management</h5>
+            <p class="card-description">
+                Explore parking facilities and check available parking spaces.
+            </p>
+
+            <div class="feature-bottom">
+                <span>Explore Parking</span>
+                <i class="bi bi-arrow-right-circle"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+
+<div class="col-lg-4 col-md-6">
+    <a href="{% url 'my_reservations' %}" class="text-decoration-none">
+        <div class="dashboard-card feature-card">
+            <div class="feature-icon reservation-icon">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+
+            <span class="feature-tag">BOOKING SERVICES</span>
+            <h5>My Reservations</h5>
+            <p class="card-description">
+                View your confirmed bookings, parking details and reservation history.
+            </p>
+
+            <div class="feature-bottom">
+                <span>View Reservations</span>
+                <i class="bi bi-arrow-right-circle"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
 
         </div>
 

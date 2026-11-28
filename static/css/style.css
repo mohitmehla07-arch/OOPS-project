@@ -1167,3 +1167,18 @@ body.auth-page {
     font-size: 11px;
     line-height: 1.5;
 }
+
+
+.btn-create-reservation {
+    background: #0f8872ec;
+    color: #ffffff;
+    b */
+    border-radius: 7px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.btn-create-reservation:hover {
+    background: #066873;
+    color: #ffffff;
+}

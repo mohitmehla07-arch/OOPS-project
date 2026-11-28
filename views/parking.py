@@ -15,6 +15,8 @@ from patterns.strategy import (
     HourlyPricing,
     EVPremiumPricing
 )
+from django.views.decorators.http import require_POST
+from django.db import transaction
 @login_required
 
 @login_required
@@ -45,6 +47,10 @@ def create_reservation_view(request):
             reservation.total_amount = calculator.calculate(duration)
             reservation.status = 'CONFIRMED'
             reservation.save()
+
+            parking_spot = reservation.parking_spot
+            parking_spot.status = 'RESERVED'
+            parking_spot.save(update_fields=['status'])
 
             messages.success(
                 request,
@@ -130,4 +136,47 @@ def parking_spots_view(request, lot_id):
             'spots': spots
         }
     )
+
+@login_required
+@require_POST
+def cancel_reservation_view(request, reservation_id):
+    with transaction.atomic():
+        reservation = get_object_or_404(
+            Reservation.objects.select_for_update(),
+            id=reservation_id,
+            driver=request.user
+        )
+
+        if reservation.status != 'CONFIRMED':
+            messages.error(
+                request,
+                'This reservation cannot be cancelled.'
+            )
+            return redirect('my_reservations')
+
+        reservation.status = 'CANCELLED'
+        reservation.save(update_fields=['status'])
+
+        spot = reservation.parking_spot
+
+        other_reservations = Reservation.objects.filter(
+            parking_spot=spot,
+            status='CONFIRMED',
+            end_time__gt=timezone.now()
+        ).exclude(id=reservation.id)
+
+        if spot.status != 'OCCUPIED':
+            if other_reservations.exists():
+                spot.status = 'RESERVED'
+            else:
+                spot.status = 'AVAILABLE'
+
+            spot.save(update_fields=['status'])
+
+    messages.success(
+        request,
+        f'Reservation #{reservation.id} cancelled successfully.'
+    )
+
+    return redirect('my_reservations')
 

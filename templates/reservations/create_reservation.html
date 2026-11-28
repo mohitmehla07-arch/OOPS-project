@@ -11,15 +11,32 @@
 </head>
 <body class="dashboard-page">
 
-    <nav class="navbar dashboard-navbar">
+     <nav class="navbar dashboard-navbar">
         <div class="container">
             <a class="navbar-brand" href="{% url 'dashboard' %}">
                 <i class="bi bi-p-square-fill me-2"></i>SmartPark
             </a>
 
-            <a href="{% url 'parking_list' %}" class="btn btn-outline-light btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Back to Parking
-            </a>
+            <div class="d-flex gap-3 align-items-center">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">Dashboard</a>
+                <a class="btn btn-outline-light btn-sm" href="{% url 'parking_list' %}">
+                        <i class="bi bi-car-front me-1"></i> Parking Lots
+                    </a>
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'my_reservations' %}">
+                        <i class="bi bi-calendar-check me-1"></i> My Reservations
+                    </a>
+                    <a  class="btn btn-outline-light btn-sm" href="{% url 'payment_history' %}">
+                                <i class="bi bi-receipt me-2"></i> Payment History
+                    </a>
+                    <span class="navbar-user d-none d-sm-inline">
+                    <i class="bi bi-person-circle me-1"></i>
+                    {{ request.user.username }}
+                </span>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-logout btn-sm">Logout</button>
+                </form>
+            </div>
         </div>
     </nav>
 
@@ -34,15 +51,6 @@
                 <h2>Create Your Reservation</h2>
                 <p>Complete the details below to reserve your parking space.</p>
             </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-success py-2">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
 
             {% if form.non_field_errors %}
                 <div class="alert alert-danger">

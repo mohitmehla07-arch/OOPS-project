@@ -58,7 +58,7 @@ def make_payment_view(request, reservation_id):
                 payment.save()
 
         messages.success(request, 'Payment completed successfully!')
-        return redirect('payment_history')
+        return redirect('my_reservations')
 
     return render(
         request,

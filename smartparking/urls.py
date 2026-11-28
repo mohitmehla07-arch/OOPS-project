@@ -3,6 +3,7 @@ from django.urls import path
 from django.shortcuts import redirect
 from views.parking import parking_list_view
 from views.parking import parking_spots_view
+from views.parking import cancel_reservation_view
 
 from views.accounts import (
     register_view,
@@ -34,5 +35,6 @@ urlpatterns = [
 
     path('payments/<int:reservation_id>/', make_payment_view,name='make_payment'),
     path('payments/my/',payment_history_view,name='payment_history'),
+    path('reservations/<int:reservation_id>/cancel/', cancel_reservation_view, name='cancel_reservation'),
     
 ]
