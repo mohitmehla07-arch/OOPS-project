@@ -10,6 +10,14 @@ from views.accounts import (
     dashboard_view,
     logout_view
 )
+from views.parking import (
+    create_reservation_view,
+    my_reservations_view
+)
+from views.payments import (
+    make_payment_view,
+    payment_history_view
+)
 
 
 urlpatterns = [
@@ -21,4 +29,10 @@ urlpatterns = [
 
     path('parking/', parking_list_view, name='parking_list'),
     path('parking/<int:lot_id>/spots/', parking_spots_view, name='parking_spots'),
+    path('reservations/create/', create_reservation_view, name='create_reservation'),
+    path('reservations/my/', my_reservations_view, name='my_reservations'),
+
+    path('payments/<int:reservation_id>/', make_payment_view,name='make_payment'),
+    path('payments/my/',payment_history_view,name='payment_history'),
+    
 ]

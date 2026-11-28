@@ -54,19 +54,26 @@ class ReservationForm(forms.ModelForm):
             })
         }
 
-    def __init__(self, *args, **kwargs):
+    
+    def __init__(self, *args, selected_spot_id=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['parking_spot'].queryset = (
-            ParkingSpot.objects.filter(
-                status='AVAILABLE',
-                parking_lot__is_active=True
-            ).select_related('parking_lot')
-        )
+        available_spots = ParkingSpot.objects.filter(
+            status='AVAILABLE',
+            parking_lot__is_active=True
+        ).select_related('parking_lot')
+
+        if selected_spot_id:
+            available_spots = available_spots.filter(
+                id=selected_spot_id
+            )
+
+        self.fields['parking_spot'].queryset = available_spots
 
         self.fields['parking_spot'].label_from_instance = (
             lambda spot: f"{spot.parking_lot.name} - {spot.spot_number} ({spot.get_spot_type_display()})"
         )
+
 
     def clean(self):
         cleaned_data = super().clean()
