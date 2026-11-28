@@ -1,12 +1,14 @@
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from patterns.singleton import parking_system
 
 from models.parking import ParkingLot, ParkingSpot
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
 from decimal import Decimal
+from patterns.observer import notification_manager
 
 from smartparking.forms import ReservationForm
 from models.reservations import Reservation
@@ -17,7 +19,6 @@ from patterns.strategy import (
 )
 from django.views.decorators.http import require_POST
 from django.db import transaction
-@login_required
 
 @login_required
 def create_reservation_view(request):
@@ -51,6 +52,11 @@ def create_reservation_view(request):
             parking_spot = reservation.parking_spot
             parking_spot.status = 'RESERVED'
             parking_spot.save(update_fields=['status'])
+
+            notification_manager.notify_availability_changed(
+                parking_spot.spot_number,
+                parking_spot.status
+            )
 
             messages.success(
                 request,
@@ -95,7 +101,7 @@ def my_reservations_view(request):
 
 @login_required
 def parking_list_view(request):
-    parking_lots = ParkingLot.objects.filter(is_active=True).prefetch_related('spots')
+    parking_lots = parking_system.get_all_parking_lots().prefetch_related('spots')
 
     parking_data = []
 
@@ -105,7 +111,9 @@ def parking_list_view(request):
         parking_data.append({
             'lot': lot,
             'total': spots.count(),
-            'available': spots.filter(status='AVAILABLE').count(),
+            'available': parking_system.get_available_spots(
+                parking_lot_id=lot.id
+            ).count(),
             'reserved': spots.filter(status='RESERVED').count(),
             'occupied': spots.filter(status='OCCUPIED').count(),
         })
@@ -172,6 +180,10 @@ def cancel_reservation_view(request, reservation_id):
                 spot.status = 'AVAILABLE'
 
             spot.save(update_fields=['status'])
+            notification_manager.notify_availability_changed(
+                spot.spot_number,
+                spot.status
+            )
 
     messages.success(
         request,

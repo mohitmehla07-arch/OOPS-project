@@ -1,9 +1,10 @@
 from datetime import timedelta
 from django.utils import timezone
+from models.reservations import Reservation
 
 
 class ParkingObserver:
-      def update(self, message):
+    def update(self, message):
         raise NotImplementedError("Subclasses must implement update().")
 
 
@@ -31,9 +32,7 @@ class ParkingSubject:
 
 class ParkingNotificationManager(ParkingSubject):
     def notify_availability_changed(self, spot_number, status):
-        self.notify(
-            f"Parking spot {spot_number} is now {status}."
-        )
+        self.notify(f"Parking spot {spot_number} is now {status}.")
 
     def notify_reservation_expiring(self, reservation):
         self.notify(
@@ -42,8 +41,6 @@ class ParkingNotificationManager(ParkingSubject):
         )
 
     def check_expiring_reservations(self):
-        from .models import Reservation
-
         current_time = timezone.now()
         upcoming_time = current_time + timedelta(minutes=15)
 
@@ -58,4 +55,6 @@ class ParkingNotificationManager(ParkingSubject):
                 f"Your reservation #{reservation.id} is expiring soon."
             )
 
+
 notification_manager = ParkingNotificationManager()
+notification_manager.attach(DriverNotificationObserver())

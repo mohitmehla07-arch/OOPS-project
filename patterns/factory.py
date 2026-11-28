@@ -1,4 +1,4 @@
-from .models import ParkingSpot
+from models.parking import ParkingSpot
 
 
 class ParkingSpotFactory:

@@ -1,5 +1,5 @@
 from threading import Lock
-from .models import ParkingLot, ParkingSpot
+from models.parking import ParkingLot, ParkingSpot
 
 
 class ParkingSystem:
