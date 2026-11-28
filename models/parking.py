@@ -3,7 +3,6 @@ from django.db import models
 
 
 class ParkingLot(models.Model):
-
     name = models.CharField(max_length=100)
     location = models.CharField(max_length=255)
     total_spots = models.PositiveIntegerField(default=0)
@@ -15,9 +14,12 @@ class ParkingLot(models.Model):
     def available_spots(self):
         return self.spots.filter(status='AVAILABLE').count()
 
+    class Meta:
+        app_label = 'smartparking'
+        db_table = 'parking_parkinglot'
+
 
 class ParkingSpot(models.Model):
-
     SPOT_TYPES = [
         ('STANDARD', 'Standard'),
         ('EV', 'EV Charging'),
@@ -31,18 +33,16 @@ class ParkingSpot(models.Model):
     ]
 
     parking_lot = models.ForeignKey(
-        ParkingLot,
+        'smartparking.ParkingLot',
         on_delete=models.CASCADE,
         related_name='spots'
     )
-
     spot_number = models.CharField(max_length=20)
     spot_type = models.CharField(
         max_length=20,
         choices=SPOT_TYPES,
         default='STANDARD'
     )
-
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -56,6 +56,8 @@ class ParkingSpot(models.Model):
         return self.status == 'AVAILABLE'
 
     class Meta:
+        app_label = 'smartparking'
+        db_table = 'parking_parkingspot'
         constraints = [
             models.UniqueConstraint(
                 fields=['parking_lot', 'spot_number'],
