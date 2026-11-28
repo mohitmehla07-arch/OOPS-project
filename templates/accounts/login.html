@@ -4,46 +4,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Smart Parking</title>
-
+    <title>Login | SmartPark</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
+<body class="auth-page">
+    <div class="container auth-container">
+        <div class="card auth-card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h1 class="brand-title">SmartPark</h1>
+                    <h3 class="auth-heading">Welcome Back</h3>
+                    <p class="auth-subtitle">Login to access your parking account.</p>
+                </div>
 
-    <main class="login-container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-danger py-2">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
 
-        <h1>Smart Parking</h1>
-        <h2>Welcome Back</h2>
-        <p>Login to access your parking account.</p>
+                <form method="POST">
+                    {% csrf_token %}
 
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}">Username</label>
+                        {{ form.username }}
+                    </div>
 
-        <form method="POST">
-            {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.password.id_for_label }}">Password</label>
+                        {{ form.password }}
+                    </div>
 
-            <div class="form-group">
-                <label for="id_username">Username</label>
-                {{ form.username }}
+                    <button type="submit" class="btn btn-primary w-100 mt-2">
+                        Login
+                    </button>
+                </form>
+
+                <p class="text-center auth-footer mt-4">
+                    Don't have an account?
+                    <a href="{% url 'register' %}">Register here</a>
+                </p>
             </div>
-
-            <div class="form-group">
-                <label for="id_password">Password</label>
-                {{ form.password }}
-            </div>
-
-            <button type="submit">Login</button>
-        </form>
-
-        <p>
-            Don't have an account?
-            <a href="{% url 'register' %}">Register here</a>
-        </p>
-
-    </main>
-
+        </div>
+    </div>
 </body>
 </html>

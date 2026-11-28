@@ -4,7 +4,6 @@ from models.parking import ParkingLot, ParkingSpot
 from models.reservations import Reservation
 from models.payments import Payment
 
-
 admin.site.register(Profile)
 admin.site.register(ParkingLot)
 admin.site.register(ParkingSpot)
