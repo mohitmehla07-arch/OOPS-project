@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="15">
+
+    <title>SmartPark | Attendant Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="attendant-page">
+
+<nav class="navbar dashboard-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'attendant_dashboard' %}">
+            SmartPark
+        </a>
+
+        <div class="d-flex gap-2 gap-md-3 align-items-center flex-wrap">
+
+            <a href="{% url 'attendant_dashboard' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+
+            <a href="{% url 'attendant_profile' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-person me-1"></i> My Profile
+            </a>
+
+            <span class="navbar-user d-none d-sm-inline">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ request.user.username }}
+            </span>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-logout btn-sm">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+    </div>
+</nav>
+
+<main class="container attendant-container">
+
+    <section class="attendant-welcome">
+        <div>
+            <span class="attendant-label">
+                <i class="bi bi-grid-1x2-fill me-1"></i> PARKING MANAGEMENT
+            </span>
+            <h2>Attendant Dashboard</h2>
+            <p>Monitor parking facilities and manage daily parking activities.</p>
+        </div>
+
+        <div class="welcome-status">
+            <span class="live-indicator"></span>
+            System Monitoring Active
+            <small>Automatic refresh every 15 seconds</small>
+        </div>
+    </section>
+
+    {% for lot in parking_lots %}
+        {% if lot.total > 0 and lot.available == 0 %}
+            <div class="attendant-alert">
+                <div class="alert-icon">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div>
+                    <strong>{{ lot.name }} is FULL!</strong>
+                    <p>No parking spaces are currently available at this location.</p>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <div class="attendant-section-heading">
+        <div>
+            <h4>Parking Overview</h4>
+            <p>Current parking statistics across all monitored locations.</p>
+        </div>
+        <span class="refresh-label">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh: 15 sec
+        </span>
+    </div>
+
+    <div class="row g-4 attendant-stats">
+
+        <div class="col-6 col-lg-3">
+            <div class="attendant-stat-card">
+                <div class="stat-top">
+                    <span>Total Spaces</span>
+                    <div class="stat-icon-box icon-blue">
+                        <i class="bi bi-p-square"></i>
+                    </div>
+                </div>
+                <h2>{{ total_spaces }}</h2>
+                <small>Across all parking lots</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="attendant-stat-card">
+                <div class="stat-top">
+                    <span>Available</span>
+                    <div class="stat-icon-box icon-green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+                <h2 class="number-green">{{ available_spaces }}</h2>
+                <small>Spaces ready for booking</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="attendant-stat-card">
+                <div class="stat-top">
+                    <span>Reserved</span>
+                    <div class="stat-icon-box icon-orange">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                </div>
+                <h2 class="number-orange">{{ reserved_spaces }}</h2>
+                <small>Spaces reserved by drivers</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="attendant-stat-card">
+                <div class="stat-top">
+                    <span>Occupied</span>
+                    <div class="stat-icon-box icon-red">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                </div>
+                <h2 class="number-red">{{ occupied_spaces }}</h2>
+                <small>Currently occupied spaces</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="attendant-section-heading lot-heading">
+        <div>
+            <h4><i class="bi bi-geo-alt-fill me-2"></i>Parking Lot Monitoring</h4>
+            <p>Check the availability and occupancy of each parking location.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        {% for lot in parking_lots %}
+
+            <div class="col-lg-6">
+                <div class="attendant-lot-card">
+
+                    <div class="lot-card-header">
+                        <div>
+                            <h5>{{ lot.name }}</h5>
+                            <p>
+                                <i class="bi bi-geo-alt me-1"></i>
+                                {{ lot.location }}
+                            </p>
+                        </div>
+
+                        {% if lot.total > 0 and lot.available == 0 %}
+                            <span class="lot-status status-full">FULL</span>
+                        {% else %}
+                            <span class="lot-status status-available">AVAILABLE</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="lot-capacity">
+                        <span>Total Capacity</span>
+                        <strong>{{ lot.total }} Spaces</strong>
+                    </div>
+
+                    <div class="row text-center lot-numbers">
+
+                        <div class="col-4">
+                            <div class="lot-number number-green">{{ lot.available }}</div>
+                            <small>Available</small>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="lot-number number-orange">{{ lot.reserved }}</div>
+                            <small>Reserved</small>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="lot-number number-red">{{ lot.occupied }}</div>
+                            <small>Occupied</small>
+                        </div>
+
+                    </div>
+
+                    <div class="lot-progress-section">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Parking Occupancy</span>
+
+                            <strong>
+                                {% if lot.total > 0 %}
+                                    {% widthratio lot.reserved|add:lot.occupied lot.total 100 %}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="progress attendant-progress">
+                            <div class="progress-bar bg-info"
+                                 role="progressbar"
+                                 {% if lot.total > 0 %}
+                                 style="width: {% widthratio lot.reserved|add:lot.occupied lot.total 100 %}%"
+                                 {% else %}
+                                 style="width: 0%"
+                                 {% endif %}>
+                            </div>
+                        </div>
+
+                        {% if lot.total > 0 and lot.available == 0 %}
+                            <div class="lot-message message-full">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                                All parking spaces are currently in use or reserved.
+                            </div>
+                        {% else %}
+                            <div class="lot-message message-available">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                Parking spaces are available.
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <div class="no-lots-card">
+                    <i class="bi bi-building"></i>
+                    <h5>No Parking Lots Found</h5>
+                    <p>There are currently no active parking locations to monitor.</p>
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <footer class="attendant-footer">
+        <p>SmartPark Parking Management System</p>
+        <small>Attendant Monitoring Panel</small>
+    </footer>
+
+</main>
+
+</body>
+</html>

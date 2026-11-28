@@ -1172,7 +1172,8 @@ body.auth-page {
 .btn-create-reservation {
     background: #0f8872ec;
     color: #ffffff;
-    b */
+    border: none;
+    /* padding: 10px 18px; */
     border-radius: 7px;
     font-weight: 600;
     transition: background 0.2s ease;
@@ -1182,3 +1183,396 @@ body.auth-page {
     background: #066873;
     color: #ffffff;
 }
+
+.attendant-page {
+    background: #f4f7fb;
+    min-height: 100vh;
+    color: #172b3a;
+}
+
+.attendant-container {
+    padding-top: 30px;
+    padding-bottom: 35px;
+}
+
+.attendant-welcome {
+    background: linear-gradient(120deg, #123c46, #16736e);
+    color: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(18, 60, 70, 0.13);
+}
+
+.attendant-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #9ce7dd;
+    font-weight: 700;
+}
+
+.attendant-welcome h2 {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.attendant-welcome p {
+    margin: 0;
+    color: #d6eeee;
+    font-size: 14px;
+}
+
+.welcome-status {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.welcome-status small {
+    display: block;
+    margin-top: 8px;
+    color: #c5e5e3;
+    font-weight: 400;
+}
+
+.live-indicator {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    background: #45e09c;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.attendant-alert {
+    background: #fff0f0;
+    border: 1px solid #ffcaca;
+    border-left: 5px solid #dc3545;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #842029;
+}
+
+.alert-icon {
+    font-size: 27px;
+    color: #dc3545;
+}
+
+.attendant-alert strong {
+    font-size: 15px;
+}
+
+.attendant-alert p {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.attendant-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.attendant-section-heading h4 {
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.attendant-section-heading p {
+    color: #718096;
+    font-size: 13px;
+    margin: 0;
+}
+
+.refresh-label {
+    background: #e2f5ee;
+    color: #16835a;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.attendant-stats {
+    margin-bottom: 35px;
+}
+
+.attendant-stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    min-height: 155px;
+    height: 100%;
+    border: 1px solid #e9eef4;
+    box-shadow: 0 4px 15px rgba(30, 50, 70, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.attendant-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(30, 50, 70, 0.09);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #68788a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-icon-box {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.icon-blue {
+    color: #2878c7;
+    background: #e9f3ff;
+}
+
+.icon-green {
+    color: #15965c;
+    background: #e4f8ed;
+}
+
+.icon-orange {
+    color: #dc9012;
+    background: #fff3dc;
+}
+
+.icon-red {
+    color: #dc3545;
+    background: #ffebed;
+}
+
+.attendant-stat-card h2 {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 14px 0 2px;
+}
+
+.attendant-stat-card small {
+    color: #8995a3;
+    font-size: 11px;
+}
+
+.number-green {
+    color: #15965c;
+}
+
+.number-orange {
+    color: #e5a000;
+}
+
+.number-red {
+    color: #dc3545;
+}
+
+.lot-heading {
+    margin-bottom: 20px;
+}
+
+.attendant-lot-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 4px 16px rgba(30, 50, 70, 0.05);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.attendant-lot-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 23px rgba(30, 50, 70, 0.09);
+}
+
+.lot-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.lot-card-header h5 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.lot-card-header p {
+    font-size: 12px;
+    color: #8190a0;
+    margin: 0;
+}
+
+.lot-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status-full {
+    background: #ffebed;
+    color: #dc3545;
+}
+
+.status-available {
+    background: #e5f7ed;
+    color: #168653;
+}
+
+.lot-capacity {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    color: #718096;
+    font-size: 12px;
+}
+
+.lot-capacity strong {
+    color: #243b53;
+}
+
+.lot-numbers {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 14px 5px;
+    margin: 0;
+}
+
+.lot-number {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.lot-numbers small {
+    color: #718096;
+    font-size: 11px;
+}
+
+.lot-progress-section {
+    padding-top: 17px;
+    font-size: 12px;
+    color: #536579;
+}
+
+.lot-progress-section strong {
+    color: #253b50;
+}
+
+.attendant-progress {
+    height: 9px;
+    border-radius: 20px;
+    background: #e9eef3;
+    overflow: hidden;
+}
+
+.attendant-progress .progress-bar {
+    border-radius: 20px;
+}
+
+.lot-message {
+    margin-top: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.message-available {
+    color: #15965c;
+}
+
+.message-full {
+    color: #dc3545;
+}
+
+.no-lots-card {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.no-lots-card i {
+    font-size: 40px;
+    color: #8a9bad;
+}
+
+.no-lots-card h5 {
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+.no-lots-card p {
+    color: #8190a0;
+    font-size: 13px;
+}
+
+.attendant-footer {
+    text-align: center;
+    padding-top: 35px;
+    color: #718096;
+}
+
+.attendant-footer p {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.attendant-footer small {
+    font-size: 11px;
+}
+
+@media (max-width: 767px) {
+    .attendant-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 23px;
+    }
+
+    .welcome-status {
+        text-align: left;
+        white-space: normal;
+    }
+
+    .attendant-section-heading {
+        align-items: flex-start;
+        gap: 12px;
+        flex-direction: column;
+    }
+
+    .attendant-stat-card {
+        padding: 15px;
+    }
+
+    .lot-card-header h5 {
+        font-size: 15px;
+    }
+}
+
