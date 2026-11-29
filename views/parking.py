@@ -1,27 +1,28 @@
 
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from patterns.singleton import parking_system
-
-from models.parking import ParkingLot, ParkingSpot
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from decimal import Decimal
-from patterns.observer import notification_manager
+from django.views.decorators.http import require_POST
+from django.db import transaction
 
-from smartparking.forms import ReservationForm
-from models.reservations import Reservation
+from patterns.singleton import parking_system
+from patterns.observer import notification_manager
 from patterns.strategy import (
     ParkingPriceCalculator,
     HourlyPricing,
     EVPremiumPricing
 )
-from django.views.decorators.http import require_POST
-from django.db import transaction
+
+from models.parking import ParkingLot, ParkingSpot
+from models.reservations import Reservation
+from smartparking.forms import ReservationForm
+
 
 @login_required
 def create_reservation_view(request):
+    parking_system.update_reservation_statuses()
+
     if request.method == 'POST':
         selected_spot = request.POST.get('parking_spot')
 
@@ -46,21 +47,12 @@ def create_reservation_view(request):
             calculator = ParkingPriceCalculator(strategy)
 
             reservation.total_amount = calculator.calculate(duration)
-            reservation.status = 'CONFIRMED'
+            reservation.status = 'PENDING'
             reservation.save()
 
-            parking_spot = reservation.parking_spot
-            parking_spot.status = 'RESERVED'
-            parking_spot.save(update_fields=['status'])
-
-            notification_manager.notify_availability_changed(
-                parking_spot.spot_number,
-                parking_spot.status
-            )
-
-            messages.success(
+            messages.info(
                 request,
-                f'Reservation confirmed! Total charge: £{reservation.total_amount}'
+                'Reservation details saved. Please complete payment within 2 minutes.'
             )
 
             return redirect(
@@ -85,6 +77,8 @@ def create_reservation_view(request):
 
 @login_required
 def my_reservations_view(request):
+    parking_system.update_reservation_statuses()
+
     reservations = Reservation.objects.filter(
         driver=request.user
     ).select_related(
@@ -101,7 +95,11 @@ def my_reservations_view(request):
 
 @login_required
 def parking_list_view(request):
-    parking_lots = parking_system.get_all_parking_lots().prefetch_related('spots')
+    parking_system.update_reservation_statuses()
+
+    parking_lots = parking_system.get_all_parking_lots().prefetch_related(
+        'spots'
+    )
 
     parking_data = []
 
@@ -124,8 +122,11 @@ def parking_list_view(request):
         {'parking_data': parking_data}
     )
 
+
 @login_required
 def parking_spots_view(request, lot_id):
+    parking_system.update_reservation_statuses()
+
     parking_lot = get_object_or_404(
         ParkingLot,
         id=lot_id,
@@ -144,6 +145,7 @@ def parking_spots_view(request, lot_id):
             'spots': spots
         }
     )
+
 
 @login_required
 @require_POST
@@ -180,6 +182,7 @@ def cancel_reservation_view(request, reservation_id):
                 spot.status = 'AVAILABLE'
 
             spot.save(update_fields=['status'])
+
             notification_manager.notify_availability_changed(
                 spot.spot_number,
                 spot.status
@@ -191,4 +194,3 @@ def cancel_reservation_view(request, reservation_id):
     )
 
     return redirect('my_reservations')
-

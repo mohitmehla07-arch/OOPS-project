@@ -19,19 +19,15 @@
 
             <div class="d-flex gap-3 align-items-center">
                 <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">Dashboard</a>
-                <a class="btn btn-outline-light btn-sm" href="{% url 'parking_list' %}">
-                         Parking Lots
-                    </a>
-                    <a class="btn btn-outline-light btn-sm" href="{% url 'my_reservations' %}">
-                         My Reservations
-                    </a>
-                    <a  class="btn btn-outline-light btn-sm" href="{% url 'payment_history' %}">
-                                 Payment History
-                    </a>
-                    <span class="navbar-user d-none d-sm-inline">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'parking_list' %}">Parking Lots</a>
+                <a class="btn btn-outline-light btn-sm" href="{% url 'my_reservations' %}">My Reservations</a>
+                <a class="btn btn-outline-light btn-sm" href="{% url 'payment_history' %}">Payment History</a>
+
+                <span class="navbar-user d-none d-sm-inline">
                     <i class="bi bi-person-circle me-1"></i>
                     {{ request.user.username }}
                 </span>
+
                 <form method="POST" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-logout btn-sm">Logout</button>
@@ -41,20 +37,19 @@
     </nav>
 
     <main class="container dashboard-container">
+
         <div class="reservation-list-heading">
             <span class="parking-label">BOOKING MANAGEMENT</span>
             <h2>My Reservations</h2>
             <p>View your parking bookings and reservation details.</p>
         </div>
 
-
-<div class="d-flex justify-content-end mb-3">
-    <a href="{% url 'create_reservation' %}" class="btn btn-create-reservation">
-        <i class="bi bi-plus-circle me-2"></i>
-        Create New Reservation
-    </a>
-</div>
-
+        <div class="d-flex justify-content-end mb-3">
+            <a href="{% url 'create_reservation' %}" class="btn btn-create-reservation">
+                <i class="bi bi-plus-circle me-2"></i>
+                Create New Reservation
+            </a>
+        </div>
 
         {% if reservations %}
             <div class="table-responsive reservation-table-wrapper">
@@ -71,6 +66,7 @@
                             <th>Action</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         {% for reservation in reservations %}
                             <tr>
@@ -80,21 +76,54 @@
                                 <td>{{ reservation.start_time|date:"d M Y, H:i" }}</td>
                                 <td>{{ reservation.end_time|date:"d M Y, H:i" }}</td>
                                 <td>£{{ reservation.total_amount }}</td>
+
                                 <td>
-                                    <span class="reservation-status status-{{ reservation.status|lower }}">
-                                        {{ reservation.get_status_display }}
-                                    </span>
+                                    {% if reservation.status == 'PENDING' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Pending Payment
+                                        </span>
+                                    {% elif reservation.status == 'CONFIRMED' %}
+                                        <span class="badge bg-success">
+                                            Confirmed
+                                        </span>
+                                    {% elif reservation.status == 'EXPIRED' %}
+                                        <span class="badge bg-secondary">
+                                            Expired
+                                        </span>
+                                    {% elif reservation.status == 'CANCELLED' %}
+                                        <span class="badge bg-danger">
+                                            Cancelled
+                                        </span>
+                                    {% elif reservation.status == 'COMPLETED' %}
+                                        <span class="badge bg-primary">
+                                            Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ reservation.get_status_display }}
+                                        </span>
+                                    {% endif %}
                                 </td>
+
                                 <td>
-                                    {% if reservation.status == 'CONFIRMED' %}
+                                    {% if reservation.status == 'PENDING' %}
+                                        <a href="{% url 'make_payment' reservation.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-credit-card me-1"></i>
+                                            Pay Now
+                                        </a>
+
+                                    {% elif reservation.status == 'CONFIRMED' %}
                                         <form method="POST"
                                             action="{% url 'cancel_reservation' reservation.id %}"
                                             onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-x-circle me-1"></i> Cancel
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Cancel
                                             </button>
                                         </form>
+
                                     {% else %}
                                         <span class="text-muted">—</span>
                                     {% endif %}
@@ -104,14 +133,18 @@
                     </tbody>
                 </table>
             </div>
+
         {% else %}
             <div class="empty-parking">
                 <i class="bi bi-calendar-x"></i>
                 <h4>No Reservations Yet</h4>
                 <p>You haven't made any parking reservations.</p>
-                <a href="{% url 'parking_list' %}" class="btn btn-primary mt-3">Explore Parking</a>
+                <a href="{% url 'parking_list' %}" class="btn btn-primary mt-3">
+                    Explore Parking
+                </a>
             </div>
         {% endif %}
+
     </main>
 
 </body>

@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from models.parking import ParkingSpot
 from models.reservations import Reservation
+from datetime import timedelta
 
 
 class RegistrationForm(UserCreationForm):
@@ -34,6 +35,7 @@ class RegistrationForm(UserCreationForm):
         return user
 
 
+
 class ReservationForm(forms.ModelForm):
 
     class Meta:
@@ -53,6 +55,77 @@ class ReservationForm(forms.ModelForm):
                 'class': 'form-control'
             })
         }
+
+    def expire_old_reservations(self):
+        expiry_time = timezone.now() - timedelta(minutes=2)
+
+        Reservation.objects.filter(
+            status='PENDING',
+            created_at__lte=expiry_time
+        ).update(status='EXPIRED')
+
+    def __init__(self, *args, selected_spot_id=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.expire_old_reservations()
+
+        available_spots = ParkingSpot.objects.filter(
+            status='AVAILABLE',
+            parking_lot__is_active=True
+        ).select_related('parking_lot')
+
+        if selected_spot_id:
+            available_spots = available_spots.filter(
+                id=selected_spot_id
+            )
+
+        self.fields['parking_spot'].queryset = available_spots
+
+        self.fields['parking_spot'].label_from_instance = (
+            lambda spot: (
+                f"{spot.parking_lot.name} - "
+                f"{spot.spot_number} "
+                f"({spot.get_spot_type_display()})"
+            )
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        self.expire_old_reservations()
+
+        spot = cleaned_data.get('parking_spot')
+        start_time = cleaned_data.get('start_time')
+        end_time = cleaned_data.get('end_time')
+
+        if start_time and start_time <= timezone.now():
+            self.add_error(
+                'start_time',
+                'Please select a future date and time.'
+            )
+
+        if start_time and end_time and end_time <= start_time:
+            self.add_error(
+                'end_time',
+                'End time must be after start time.'
+            )
+
+        if spot and start_time and end_time and end_time > start_time:
+            overlapping = Reservation.objects.filter(
+                parking_spot=spot,
+                status__in=['PENDING', 'CONFIRMED'],
+                start_time__lt=end_time,
+                end_time__gt=start_time
+            )
+
+            if overlapping.exists():
+                self.add_error(
+                    'parking_spot',
+                    'This parking space is already booked for the selected time.'
+                )
+
+        return cleaned_data
+
 
     
     def __init__(self, *args, selected_spot_id=None, **kwargs):

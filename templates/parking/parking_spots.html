@@ -92,14 +92,19 @@
                             </span>
 
                             <div class="spot-card-footer">
-                                {% if spot.status == 'AVAILABLE' %}
-                                    <a href="{% url 'create_reservation' %}?spot={{ spot.id }}" class="btn btn-sm btn-primary w-100">
-                                         Book Now
+                               {% if spot.status == 'AVAILABLE' %}
+                                    <a href="{% url 'create_reservation' %}?spot={{ spot.id }}"
+                                    class="btn btn-sm btn-primary w-100">
+                                        Book Now
                                     </a>
                                 {% elif spot.status == 'RESERVED' %}
-                                    <span><i class="bi bi-clock-fill"></i> Already reserved</span>
+                                    <span>
+                                        <i class="bi bi-clock-fill"></i> Already reserved
+                                    </span>
                                 {% else %}
-                                    <span><i class="bi bi-x-circle-fill"></i> Currently occupied</span>
+                                    <span>
+                                        <i class="bi bi-x-circle-fill"></i> Currently occupied
+                                    </span>
                                 {% endif %}
                             </div>
                         </div>
